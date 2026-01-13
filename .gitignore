@@ -1,0 +1,15 @@
+# Virtual env
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# SQLite DB
+*.db
+
+# Editor
+.vscode/
+.idea/

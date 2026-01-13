@@ -1,0 +1,46 @@
+[tool.poetry]
+name = "game-store-system"
+version = "0.1.0"
+description = "A simple game store system with player and creator views"
+authors = ["Your Name <you@example.com>"]
+packages = [ { include = "game_store", from = "src" } ]
+
+[tool.poetry.dependencies]
+python = ">=3.10,<3.15"
+pydantic = "^1.10"
+PySide6 = "^6.6"
+SQLAlchemy = "^1.4"
+passlib = {extras = ["bcrypt"], version = "^1.7"}
+
+[tool.poetry.scripts]
+game-store = "game_store.main:main"
+
+[tool.poetry.dev-dependencies]
+black = "^24.3"
+isort = "^5.12"
+ruff = "^0.8"
+mypy = "^1.6"
+pytest = "^7.4"
+pre-commit = "^4.4"
+bandit = "^1.7"
+safety = "^2.3"
+
+[tool.black]
+line-length = 88
+target-version = ['py310']
+
+[tool.isort]
+profile = "black"
+
+[tool.ruff]
+line-length = 88
+select = ["E", "F", "W", "I", "S"]
+
+[tool.mypy]
+python_version = 3.10
+ignore_missing_imports = true
+strict = false
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
