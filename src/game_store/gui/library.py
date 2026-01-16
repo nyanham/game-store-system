@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QLabel, QListWidget, QTextEdit, QVBoxLayout, QHBoxLayout, QPlainTextEdit, QFrame
+from PySide6.QtWidgets import QWidget, QLabel, QTableWidget, QTableWidgetItem, QTextEdit, QVBoxLayout, QHBoxLayout, QPlainTextEdit, QFrame, QHeaderView
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from ..db.core import SessionLocal, Game, Purchase, sql_for_statement
@@ -34,29 +34,33 @@ class LibraryWidget(QWidget):
                 color: #b0b0b0;
                 padding: 8px 0;
             }
-            QListWidget {
+            QTableWidget {
                 background-color: #232338;
                 border: 1px solid #2a2a3e;
                 border-radius: 6px;
-                padding: 8px;
+                padding: 6px;
                 outline: none;
                 font-size: 13px;
+                gridline-color: #2f2f45;
+                selection-background-color: #3a2a5e;
+                selection-color: #ffffff;
+                alternate-background-color: #26263a;
             }
-            QListWidget::item {
+            QHeaderView::section {
+                background-color: #1f1f2e;
+                color: #b0b0b0;
+                padding: 8px 10px;
+                border: none;
+                border-bottom: 1px solid #2a2a3e;
+                font-weight: 500;
+            }
+            QTableWidget::item {
                 background-color: #2a2a3e;
-                border: 1px solid #35354e;
-                border-radius: 4px;
-                padding: 14px 16px;
-                margin: 4px 0;
                 color: #ffffff;
+                padding: 10px 12px;
             }
-            QListWidget::item:hover {
-                background-color: #32324a;
-                border: 1px solid #6a5acd;
-            }
-            QListWidget::item:selected {
+            QTableWidget::item:selected {
                 background-color: #3a2a5e;
-                border: 1px solid #6a5acd;
             }
             QTextEdit {
                 background-color: #232338;
@@ -101,9 +105,20 @@ class LibraryWidget(QWidget):
         list_label.setObjectName("sectionLabel")
         left_panel.addWidget(list_label)
         
-        self.list = QListWidget()
-        self.list.itemClicked.connect(self.show_game)
-        left_panel.addWidget(self.list, stretch=1)
+        self.table = QTableWidget()
+        self.table.setColumnCount(3)
+        self.table.setHorizontalHeaderLabels(["Title", "Developer", "Release"])
+        self.table.setShowGrid(True)
+        self.table.setAlternatingRowColors(True)
+        self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.table.verticalHeader().setVisible(False)
+        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        self.table.horizontalHeader().setSortIndicatorShown(True)
+        self.table.itemSelectionChanged.connect(self.show_game_from_selection)
+        left_panel.addWidget(self.table, stretch=1)
         
         # Games count label
         self.count_label = QLabel("0 games in library")
@@ -160,20 +175,42 @@ class LibraryWidget(QWidget):
             q = db.query(Purchase).filter(Purchase.user_id == self.user_id)
             self.sql_view.setPlainText(sql_for_statement(q))
             items = q.all()
-            self.list.clear()
+            self.table.setSortingEnabled(False)
+            self.table.setRowCount(0)
             game_count = 0
             for p in items:
                 g = db.query(Game).get(p.game_id)
                 if g:
-                    self.list.addItem(f"{g.appid}: {g.title}")
+                    row = self.table.rowCount()
+                    self.table.insertRow(row)
+                    title_item = QTableWidgetItem(g.title or "")
+                    title_item.setData(Qt.ItemDataRole.UserRole, g.appid)
+                    developer_item = QTableWidgetItem(g.developer or "Unknown")
+                    release_item = QTableWidgetItem(g.release_date or "N/A")
+                    release_item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                    self.table.setItem(row, 0, title_item)
+                    self.table.setItem(row, 1, developer_item)
+                    self.table.setItem(row, 2, release_item)
                     game_count += 1
+            self.table.setSortingEnabled(True)
             self.count_label.setText(f"{game_count} game{'s' if game_count != 1 else ''} in library")
             self.detail.setHtml("<div style='color: #707070; padding: 20px;'>Select a game to view details</div>")
         finally:
             db.close()
 
-    def show_game(self, item):
-        gid = int(item.text().split(":")[0])
+    def show_game_from_selection(self):
+        row = self.table.currentRow()
+        if row < 0:
+            return
+        title_item = self.table.item(row, 0)
+        if not title_item:
+            return
+        gid = title_item.data(Qt.ItemDataRole.UserRole)
+        if not gid:
+            return
+        self.show_game_by_id(int(gid))
+
+    def show_game_by_id(self, gid: int):
         db = SessionLocal()
         try:
             q = db.query(Game).filter(Game.appid == gid)
