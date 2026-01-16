@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, ForeignKey, Boolean, create_engine
+from sqlalchemy import Column, Integer, String, Text, ForeignKey, Boolean, create_engine, Date, Float
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 import os
 from typing import Any
@@ -42,10 +42,17 @@ class User(Base):
 
 class Game(Base):
     __tablename__ = "games"
-    id = Column(Integer, primary_key=True, index=True)
+    # Use Steam `appid` as the primary key for games
+    appid = Column(Integer, primary_key=True, index=True, nullable=False)
     title = Column(String, nullable=False)
     description = Column(Text, nullable=True)
+    release_date = Column(String, nullable=True)
     price_cents = Column(Integer, default=0)
+    genres = Column(String, nullable=True)
+    categories = Column(String, nullable=True)
+    developer = Column(String, nullable=True)
+    publisher = Column(String, nullable=True)
+    recommendations = Column(Integer, default=0)
     owner_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     owner = relationship("User", back_populates="games")
 
@@ -54,7 +61,8 @@ class Purchase(Base):
     __tablename__ = "purchases"
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    game_id = Column(Integer, ForeignKey("games.id"), nullable=False)
+    # References games.appid now that appid is the game's PK
+    game_id = Column(Integer, ForeignKey("games.appid"), nullable=False)
 
 
 def init_db() -> None:

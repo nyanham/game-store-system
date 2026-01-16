@@ -7,9 +7,11 @@ from .gui.app import AppMain
 def main():
     init_db()
     app = QApplication(sys.argv)
+    # Set application-wide style
+    app.setStyle("Fusion")
     window = AppMain()
     window.setWindowTitle("Game Store System")
-    window.resize(800, 600)
+    window.resize(1000, 700)
     window.show()
     sys.exit(app.exec())
 

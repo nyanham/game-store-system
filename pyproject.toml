@@ -11,11 +11,13 @@ pydantic = "^1.10"
 PySide6 = "^6.6"
 SQLAlchemy = "^1.4"
 passlib = {extras = ["bcrypt"], version = "^1.7"}
+pandas = "^2.2"
+kagglehub = ">=0.4"
 
 [tool.poetry.scripts]
 game-store = "game_store.main:main"
 
-[tool.poetry.dev-dependencies]
+[poetry.group.dev.dependencies]
 black = "^24.3"
 isort = "^5.12"
 ruff = "^0.8"
