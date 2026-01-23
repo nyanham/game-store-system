@@ -2,7 +2,7 @@
 
 Minimal desktop game store built with Poetry, PySide6 and SQLite.
 
-Quick start
+## Quick Start
 
 1. Install dependencies with Poetry:
 
@@ -16,15 +16,33 @@ poetry install
 poetry run game-store
 ```
 
-What changed (UI)
+## Features
 
-- Minimalist dark UI with improved spacing and readability.
-- Store view now shows the available games on the left and the selected game's details on the right (side-by-side layout).
-- Search bar in the Store header — searches title, developer, publisher, genres and description.
-- Pagination in the Store (default 20 games per page). Changing page issues a new SQL query.
-- Library view uses the same side-by-side layout and shows a game count.
-- Improved Creator page form layout and input handling.
-- Monospace SQL viewer falls back to `Consolas` then `Courier New` if missing.
+### Store
+
+- **Table view** with sortable columns (Title, Price, Developer)
+- **Infinite scroll** — automatically loads more games as you scroll down
+- **Advanced filters** (collapsible panel):
+  - Price range sliders (min/max)
+  - Release date range with calendar pickers
+  - Category and genre chips with searchable dropdown
+  - Minimum recommendations filter
+  - Sort by title, price, developer, release date, or recommendations
+- **Search** across title, developer, publisher, genres, and description
+- **DB-level sorting** — sorting applies to entire dataset, not just visible items
+
+### Library
+
+- **Table view** with columns: Title, Developer, Release Date
+- Game count display
+- Quick game details on selection
+
+### General UI
+
+- Minimalist dark theme with improved spacing and readability
+- Side-by-side layout: game list on left, details on right
+- SQL query viewer showing executed queries
+- Monospace font fallback (`Consolas` → `Courier New`)
 
 Notes on fonts
 

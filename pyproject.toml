@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "game-store-system"
-version = "0.1.0"
+version = "0.2.0"
 description = "A simple game store system with player and creator views"
 authors = ["Your Name <you@example.com>"]
 packages = [ { include = "game_store", from = "src" } ]
