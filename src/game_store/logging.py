@@ -13,7 +13,10 @@ Usage:
 """
 
 import logging
+import os
 import sys
+from datetime import datetime
+from pathlib import Path
 from typing import Optional
 
 # ANSI color codes
@@ -127,6 +130,7 @@ def setup_logging(
     level: int = logging.DEBUG,
     use_colors: bool = True,
     log_file: Optional[str] = None,
+    enable_file_logging: bool = True,
 ) -> None:
     """
     Configure the logging system for the application.
@@ -135,6 +139,7 @@ def setup_logging(
         level: Minimum log level to display (default: DEBUG)
         use_colors: Whether to use colored output in console (default: True)
         log_file: Optional file path to write logs to
+        enable_file_logging: Whether to enable file logging (default: True)
     """
     global _initialized, _root_logger
     
@@ -147,6 +152,16 @@ def setup_logging(
     # Get root logger for our package
     _root_logger = logging.getLogger("game_store")
     _root_logger.setLevel(level)
+    
+    # Auto-create log file if enabled and no specific file provided
+    if enable_file_logging and log_file is None:
+        # Create logs directory in the project root
+        logs_dir = Path(__file__).parent.parent.parent / "logs"
+        logs_dir.mkdir(exist_ok=True)
+        
+        # Create timestamped log file
+        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        log_file = str(logs_dir / f"game_store_{timestamp}.log")
     
     # Prevent propagation to root logger
     _root_logger.propagate = False

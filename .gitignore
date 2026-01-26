@@ -10,6 +10,9 @@ __pycache__/
 # SQLite DB
 *.db
 
+# Logs
+logs/
+
 # Editor
 .vscode/
 .idea/
