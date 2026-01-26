@@ -4,4 +4,5 @@ __all__ = [
     "models",
     "auth",
     "gui",
+    "logging",
 ]

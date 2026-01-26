@@ -2,11 +2,15 @@ from PySide6.QtWidgets import QWidget, QLabel, QTableWidget, QTableWidgetItem, Q
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from ..db.core import SessionLocal, Game, Purchase, sql_for_statement
+from ..logging import get_logger
+
+logger = get_logger(__name__)
 
 
 class LibraryWidget(QWidget):
     def __init__(self, user_id):
         super().__init__()
+        logger.debug(f"Initializing Library for user_id={user_id}")
         self.user_id = user_id
         self.setup()
 

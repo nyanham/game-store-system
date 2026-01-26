@@ -6,11 +6,15 @@ from .login import LoginWidget
 from .store import StoreWidget
 from .library import LibraryWidget
 from .creator import CreatorWidget
+from ..logging import get_logger
+
+logger = get_logger(__name__)
 
 
 class AppMain(QWidget):
     def __init__(self):
         super().__init__()
+        logger.debug("Initializing main application window")
         self.stack = QStackedWidget()
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
@@ -86,6 +90,7 @@ class AppMain(QWidget):
         self.creator = None
 
     def on_logged_in(self, user_id):
+        logger.info(f"User logged in (id={user_id})")
         self.user_id = user_id
         # enable nav
         self.store_btn.setEnabled(True)
@@ -94,45 +99,52 @@ class AppMain(QWidget):
 
         # create pages once and reuse
         if not self.store:
+            logger.debug("Creating Store page")
             self.store = StoreWidget(user_id)
             self.stack.addWidget(self.store)
         if not self.library:
+            logger.debug("Creating Library page")
             self.library = LibraryWidget(user_id)
             self.stack.addWidget(self.library)
         if not self.creator:
+            logger.debug("Creating Creator page")
             self.creator = CreatorWidget(user_id)
             self.stack.addWidget(self.creator)
 
         self.stack.setCurrentWidget(self.store)
         self._update_nav_state(self.store_btn)
+        logger.debug("Navigation enabled, showing Store page")
 
     def show_store(self):
+        logger.debug("Navigating to Store page")
         if self.store:
             try:
                 self.store.user_id = self.user_id
                 self.store.refresh()
-            except Exception:
-                pass
+            except Exception as e:
+                logger.error(f"Error refreshing store: {e}")
             self.stack.setCurrentWidget(self.store)
             self._update_nav_state(self.store_btn)
 
     def show_library(self):
+        logger.debug("Navigating to Library page")
         if self.library:
             # refresh library for latest purchases
             try:
                 self.library.user_id = self.user_id
                 self.library.refresh()
-            except Exception:
-                pass
+            except Exception as e:
+                logger.error(f"Error refreshing library: {e}")
             self.stack.setCurrentWidget(self.library)
             self._update_nav_state(self.library_btn)
 
     def show_creator(self):
+        logger.debug("Navigating to Creator page")
         if self.creator:
             try:
                 self.creator.user_id = self.user_id
-            except Exception:
-                pass
+            except Exception as e:
+                logger.error(f"Error setting creator user: {e}")
             self.stack.setCurrentWidget(self.creator)
             self._update_nav_state(self.creator_btn)
     

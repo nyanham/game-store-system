@@ -25,7 +25,10 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QStringListModel
 from PySide6.QtGui import QFont
 from ..db.core import SessionLocal, Game, Purchase, sql_for_statement
+from ..logging import get_logger
 from sqlalchemy import insert, or_, func
+
+logger = get_logger(__name__)
 
 # Infinite scroll settings
 ITEMS_PER_BATCH = 20
@@ -846,12 +849,17 @@ class StoreWidget(QWidget):
         gid = title_item.data(Qt.ItemDataRole.UserRole)
         if not gid:
             return
+        logger.debug(f"Purchasing game (appid={gid})")
         db = SessionLocal()
         try:
             stmt = insert(Purchase.__table__).values(user_id=self.user_id, game_id=int(gid))
             self.sql_view.setPlainText(sql_for_statement(stmt))
             db.execute(stmt)
             db.commit()
+            logger.info(f"Game purchased: appid={gid}, user_id={self.user_id}")
             QMessageBox.information(self, "Purchased", "Purchase recorded in your library.")
+        except Exception as e:
+            logger.error(f"Purchase failed: {e}")
+            QMessageBox.warning(self, "Error", f"Purchase failed: {e}")
         finally:
             db.close()

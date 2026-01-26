@@ -3,9 +3,15 @@ from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 import os
 from typing import Any
 
+from ..logging import get_logger
+
+logger = get_logger(__name__)
+
 BASE_DIR = os.path.dirname(os.path.dirname(__file__))
 DB_PATH = os.path.join(BASE_DIR, "game_store.db")
 SQLITE_URL = f"sqlite:///{DB_PATH}"
+
+logger.debug(f"Database path: {DB_PATH}")
 
 engine = create_engine(SQLITE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
@@ -66,5 +72,8 @@ class Purchase(Base):
 
 
 def init_db() -> None:
+    logger.debug("Creating database directory if needed...")
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    logger.debug("Creating database tables...")
     Base.metadata.create_all(bind=engine)
+    logger.info(f"Database ready at {DB_PATH}")
