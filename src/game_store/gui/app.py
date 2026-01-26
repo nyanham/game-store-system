@@ -1,4 +1,10 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QStackedWidget, QHBoxLayout, QPushButton
+from PySide6.QtWidgets import (
+    QWidget,
+    QVBoxLayout,
+    QStackedWidget,
+    QHBoxLayout,
+    QPushButton,
+)
 from PySide6.QtCore import Qt
 
 from .login import LoginWidget
@@ -18,8 +24,9 @@ class AppMain(QWidget):
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        
-        self.setStyleSheet("""
+
+        self.setStyleSheet(
+            """
             QWidget {
                 background-color: #1a1a2e;
             }
@@ -48,29 +55,32 @@ class AppMain(QWidget):
                 border-bottom: 3px solid #4a9eff;
                 background-color: #1f1f38;
             }
-        """)
+        """
+        )
 
         nav_container = QWidget()
-        nav_container.setStyleSheet("background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1a1a2e, stop:1 #16213e); border-bottom: 1px solid #2a2a3e;")
+        nav_container.setStyleSheet(
+            "background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1a1a2e, stop:1 #16213e); border-bottom: 1px solid #2a2a3e;"
+        )
         self.nav_bar = QHBoxLayout()
         self.nav_bar.setContentsMargins(0, 0, 0, 0)
         self.nav_bar.setSpacing(0)
-        
+
         self.store_btn = QPushButton("STORE")
         self.store_btn.setEnabled(False)
         self.store_btn.clicked.connect(self.show_store)
         self.nav_bar.addWidget(self.store_btn)
-        
+
         self.library_btn = QPushButton("LIBRARY")
         self.library_btn.setEnabled(False)
         self.library_btn.clicked.connect(self.show_library)
         self.nav_bar.addWidget(self.library_btn)
-        
+
         self.creator_btn = QPushButton("CREATOR")
         self.creator_btn.setEnabled(False)
         self.creator_btn.clicked.connect(self.show_creator)
         self.nav_bar.addWidget(self.creator_btn)
-        
+
         self.nav_bar.addStretch()
         nav_container.setLayout(self.nav_bar)
 
@@ -89,7 +99,7 @@ class AppMain(QWidget):
     def on_logged_in(self, user_id):
         logger.info(f"User logged in (id={user_id})")
         self.user_id = user_id
-        
+
         self.store_btn.setEnabled(True)
         self.library_btn.setEnabled(True)
         self.creator_btn.setEnabled(True)
@@ -142,7 +152,7 @@ class AppMain(QWidget):
                 logger.error(f"Error setting creator user: {e}")
             self.stack.setCurrentWidget(self.creator)
             self._update_nav_state(self.creator_btn)
-    
+
     def _update_nav_state(self, active_btn):
         """Update navigation button states to show active tab"""
         for btn in [self.store_btn, self.library_btn, self.creator_btn]:

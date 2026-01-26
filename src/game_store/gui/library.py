@@ -1,4 +1,15 @@
-from PySide6.QtWidgets import QWidget, QLabel, QTableWidget, QTableWidgetItem, QTextEdit, QVBoxLayout, QHBoxLayout, QPlainTextEdit, QFrame, QHeaderView
+from PySide6.QtWidgets import (
+    QWidget,
+    QLabel,
+    QTableWidget,
+    QTableWidgetItem,
+    QTextEdit,
+    QVBoxLayout,
+    QHBoxLayout,
+    QPlainTextEdit,
+    QFrame,
+    QHeaderView,
+)
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from ..db.core import SessionLocal, Game, Purchase, sql_for_statement
@@ -15,7 +26,8 @@ class LibraryWidget(QWidget):
         self.setup()
 
     def setup(self):
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             QWidget {
                 background-color: #1a1a2e;
                 color: #e0e0e0;
@@ -85,26 +97,27 @@ class LibraryWidget(QWidget):
             QFrame#separator {
                 background-color: #2a2a3e;
             }
-        """)
-        
+        """
+        )
+
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(25, 20, 25, 20)
         main_layout.setSpacing(12)
-        
+
         title = QLabel("Library")
         title.setObjectName("pageTitle")
         main_layout.addWidget(title)
-        
+
         content_layout = QHBoxLayout()
         content_layout.setSpacing(20)
-        
+
         left_panel = QVBoxLayout()
         left_panel.setSpacing(8)
-        
+
         list_label = QLabel("Your Games")
         list_label.setObjectName("sectionLabel")
         left_panel.addWidget(list_label)
-        
+
         self.table = QTableWidget()
         self.table.setColumnCount(3)
         self.table.setHorizontalHeaderLabels(["Title", "Developer", "Release"])
@@ -113,44 +126,56 @@ class LibraryWidget(QWidget):
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.verticalHeader().setVisible(False)
-        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
-        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        self.table.horizontalHeader().setSectionResizeMode(
+            0, QHeaderView.ResizeMode.Stretch
+        )
+        self.table.horizontalHeader().setSectionResizeMode(
+            1, QHeaderView.ResizeMode.ResizeToContents
+        )
+        self.table.horizontalHeader().setSectionResizeMode(
+            2, QHeaderView.ResizeMode.ResizeToContents
+        )
         self.table.horizontalHeader().setSortIndicatorShown(True)
         self.table.itemSelectionChanged.connect(self.show_game_from_selection)
         left_panel.addWidget(self.table, stretch=1)
-        
+
         self.count_label = QLabel("0 games in library")
-        self.count_label.setStyleSheet("color: #808080; font-size: 12px; padding: 8px 0;")
+        self.count_label.setStyleSheet(
+            "color: #808080; font-size: 12px; padding: 8px 0;"
+        )
         left_panel.addWidget(self.count_label)
-        
+
         content_layout.addLayout(left_panel, stretch=1)
-        
+
         separator = QFrame()
         separator.setObjectName("separator")
         separator.setFixedWidth(1)
         content_layout.addWidget(separator)
-        
+
         right_panel = QVBoxLayout()
         right_panel.setSpacing(8)
-        
+
         detail_label = QLabel("Game Details")
         detail_label.setObjectName("sectionLabel")
         right_panel.addWidget(detail_label)
-        
+
         self.detail = QTextEdit()
         self.detail.setReadOnly(True)
-        self.detail.setHtml("<div style='color: #707070; padding: 20px;'>Select a game to view details</div>")
+        self.detail.setHtml(
+            "<div style='color: #707070; padding: 20px;'>Select a game to view details</div>"
+        )
         right_panel.addWidget(self.detail, stretch=1)
-        
+
         content_layout.addLayout(right_panel, stretch=1)
-        
+
         main_layout.addLayout(content_layout, stretch=1)
-        
+
         sql_label = QLabel("SQL Query")
-        sql_label.setStyleSheet("font-weight: 400; font-size: 11px; margin-top: 8px; color: #606060;")
+        sql_label.setStyleSheet(
+            "font-weight: 400; font-size: 11px; margin-top: 8px; color: #606060;"
+        )
         main_layout.addWidget(sql_label)
-        
+
         self.sql_view = QPlainTextEdit()
         self.sql_view.setReadOnly(True)
         font = QFont()
@@ -161,7 +186,7 @@ class LibraryWidget(QWidget):
         self.sql_view.setFont(font)
         self.sql_view.setMaximumHeight(70)
         main_layout.addWidget(self.sql_view)
-        
+
         self.setLayout(main_layout)
         self.refresh()
 
@@ -183,14 +208,20 @@ class LibraryWidget(QWidget):
                     title_item.setData(Qt.ItemDataRole.UserRole, g.appid)
                     developer_item = QTableWidgetItem(g.developer or "Unknown")
                     release_item = QTableWidgetItem(g.release_date or "N/A")
-                    release_item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                    release_item.setTextAlignment(
+                        Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+                    )
                     self.table.setItem(row, 0, title_item)
                     self.table.setItem(row, 1, developer_item)
                     self.table.setItem(row, 2, release_item)
                     game_count += 1
             self.table.setSortingEnabled(True)
-            self.count_label.setText(f"{game_count} game{'s' if game_count != 1 else ''} in library")
-            self.detail.setHtml("<div style='color: #707070; padding: 20px;'>Select a game to view details</div>")
+            self.count_label.setText(
+                f"{game_count} game{'s' if game_count != 1 else ''} in library"
+            )
+            self.detail.setHtml(
+                "<div style='color: #707070; padding: 20px;'>Select a game to view details</div>"
+            )
         finally:
             db.close()
 

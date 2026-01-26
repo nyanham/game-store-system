@@ -1,4 +1,14 @@
-from sqlalchemy import Column, Integer, String, Text, ForeignKey, Boolean, create_engine, Date, Float
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Text,
+    ForeignKey,
+    Boolean,
+    create_engine,
+    Date,
+    Float,
+)
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 import os
 from typing import Any
@@ -20,13 +30,17 @@ Base = declarative_base()
 
 def sql_for_statement(stmt: Any) -> str:
     """Return a readable SQL string for debugging.
-    
+
     Compiles with literal binds to inline parameters for readability.
     Falls back to str(stmt) if compilation fails.
     """
     try:
         stmt_obj = getattr(stmt, "statement", stmt)
-        return str(stmt_obj.compile(compile_kwargs={"literal_binds": True}, dialect=engine.dialect))
+        return str(
+            stmt_obj.compile(
+                compile_kwargs={"literal_binds": True}, dialect=engine.dialect
+            )
+        )
     except Exception:
         try:
             return str(stmt)

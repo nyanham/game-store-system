@@ -1,4 +1,12 @@
-from PySide6.QtWidgets import QWidget, QLabel, QLineEdit, QPushButton, QVBoxLayout, QHBoxLayout, QMessageBox
+from PySide6.QtWidgets import (
+    QWidget,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QVBoxLayout,
+    QHBoxLayout,
+    QMessageBox,
+)
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from ..auth.core import authenticate, create_user
@@ -11,7 +19,8 @@ class LoginWidget(QWidget):
         self.setup()
 
     def setup(self):
-        self.setStyleSheet("""
+        self.setStyleSheet(
+            """
             QWidget {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
                     stop:0 #1a1a2e, stop:1 #16213e);
@@ -66,36 +75,39 @@ class LoginWidget(QWidget):
                 background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
                     stop:0 #7a6add, stop:1 #584d9b);
             }
-        """)
-        
+        """
+        )
+
         layout = QVBoxLayout()
         layout.setContentsMargins(60, 80, 60, 80)
         layout.setSpacing(16)
-        
+
         title = QLabel("Game Store")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title_font = QFont()
         title_font.setPointSize(28)
         title_font.setBold(True)
         title.setFont(title_font)
-        title.setStyleSheet("color: #ffffff; margin-bottom: 10px; font-size: 28px; letter-spacing: 2px;")
+        title.setStyleSheet(
+            "color: #ffffff; margin-bottom: 10px; font-size: 28px; letter-spacing: 2px;"
+        )
         layout.addWidget(title)
-        
+
         subtitle = QLabel("Welcome back! Please login to continue")
         subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
         subtitle.setStyleSheet("color: #b0b0b0; font-size: 14px; margin-bottom: 30px;")
         layout.addWidget(subtitle)
-        
+
         layout.addSpacing(20)
-        
+
         id_label = QLabel("Username / Email / Phone")
         layout.addWidget(id_label)
         self.identifier = QLineEdit()
         self.identifier.setPlaceholderText("Enter your identifier...")
         layout.addWidget(self.identifier)
-        
+
         layout.addSpacing(10)
-        
+
         pw_label = QLabel("Password")
         layout.addWidget(pw_label)
         self.password = QLineEdit()
@@ -103,7 +115,7 @@ class LoginWidget(QWidget):
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
         self.password.returnPressed.connect(self.on_login)
         layout.addWidget(self.password)
-        
+
         layout.addSpacing(20)
 
         btns = QHBoxLayout()
@@ -116,7 +128,7 @@ class LoginWidget(QWidget):
         register_btn.clicked.connect(self.on_create)
         btns.addWidget(register_btn)
         layout.addLayout(btns)
-        
+
         layout.addStretch()
         self.setLayout(layout)
 
@@ -133,7 +145,11 @@ class LoginWidget(QWidget):
         ident = self.identifier.text().strip()
         pw = self.password.text()
         if not ident or not pw:
-            QMessageBox.warning(self, "Input required", "Please provide identifier and password")
+            QMessageBox.warning(
+                self, "Input required", "Please provide identifier and password"
+            )
             return
         user = create_user(username=ident, password=pw, email=None)
-        QMessageBox.information(self, "Created", f"User {user.username} created. You can login now.")
+        QMessageBox.information(
+            self, "Created", f"User {user.username} created. You can login now."
+        )

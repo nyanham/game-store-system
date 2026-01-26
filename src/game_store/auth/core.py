@@ -18,11 +18,23 @@ def verify_password(plain: str, hashed: str) -> bool:
     return pwd_context.verify(plain, hashed)
 
 
-def create_user(username: str, password: str, email: str = None, phone: str = None, is_creator: bool = False):
+def create_user(
+    username: str,
+    password: str,
+    email: str = None,
+    phone: str = None,
+    is_creator: bool = False,
+):
     logger.debug(f"Creating user: {username} (creator={is_creator})")
     db = SessionLocal()
     try:
-        user = User(username=username, email=email, phone=phone, password_hash=hash_password(password), is_creator=is_creator)
+        user = User(
+            username=username,
+            email=email,
+            phone=phone,
+            password_hash=hash_password(password),
+            is_creator=is_creator,
+        )
         db.add(user)
         db.commit()
         db.refresh(user)
@@ -39,7 +51,11 @@ def authenticate(identifier: str, password: str):
     logger.debug(f"Authentication attempt for: {identifier}")
     db = SessionLocal()
     try:
-        q = db.query(User).filter((User.username == identifier) | (User.email == identifier) | (User.phone == identifier))
+        q = db.query(User).filter(
+            (User.username == identifier)
+            | (User.email == identifier)
+            | (User.phone == identifier)
+        )
         user = q.first()
         if not user:
             logger.warning(f"Authentication failed: user not found ({identifier})")

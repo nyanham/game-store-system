@@ -8,6 +8,7 @@ If no path provided, the script will auto-download the Kaggle dataset
 
 The CSV is expected to contain columns including: appid, name, release_date, price, genres, categories, developer, publisher, recommendations
 """
+
 import sys
 import os
 import glob
@@ -49,14 +50,20 @@ def load_csv(path: str):
         raise FileNotFoundError(f"CSV not found: {path}")
     df = pd.read_csv(path)
     col_map = {"name": "title", "price": "price", "appid": "appid"}
-    df.rename(columns={k: v for k, v in col_map.items() if k in df.columns}, inplace=True)
+    df.rename(
+        columns={k: v for k, v in col_map.items() if k in df.columns}, inplace=True
+    )
 
     db = SessionLocal()
     inserted = 0
     updated = 0
     try:
         for _, row in df.iterrows():
-            appid = int(row["appid"]) if "appid" in row and not pd.isna(row["appid"]) else None
+            appid = (
+                int(row["appid"])
+                if "appid" in row and not pd.isna(row["appid"])
+                else None
+            )
             title = str(row.get("title") or row.get("name") or "Untitled").strip()
             release_date = str(row.get("release_date") or "").strip()
             price_cents = parse_price(row.get("price"))
@@ -64,7 +71,13 @@ def load_csv(path: str):
             categories = str(row.get("categories") or "").strip()
             developer = str(row.get("developer") or "").strip()
             publisher = str(row.get("publisher") or "").strip()
-            recommendations = int(row.get("recommendations") if ("recommendations" in row and not pd.isna(row.get("recommendations"))) else 0)
+            recommendations = int(
+                row.get("recommendations")
+                if (
+                    "recommendations" in row and not pd.isna(row.get("recommendations"))
+                )
+                else 0
+            )
 
             existing = None
             if appid:
@@ -108,7 +121,9 @@ def load_csv(path: str):
 def download_dataset() -> str:
     """Download Steam dataset via kagglehub and return path to CSV file."""
     if kagglehub is None:
-        raise SystemExit("kagglehub is required for auto-download. Install with `pip install kagglehub`.")
+        raise SystemExit(
+            "kagglehub is required for auto-download. Install with `pip install kagglehub`."
+        )
     print(f"Downloading dataset {KAGGLE_DATASET} via kagglehub...")
     dataset_path = kagglehub.dataset_download(KAGGLE_DATASET)
     print(f"Dataset downloaded to: {dataset_path}")

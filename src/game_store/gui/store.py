@@ -339,9 +339,15 @@ class StoreWidget(QWidget):
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.verticalHeader().setVisible(False)
-        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
-        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(
+            0, QHeaderView.ResizeMode.Stretch
+        )
+        self.table.horizontalHeader().setSectionResizeMode(
+            1, QHeaderView.ResizeMode.ResizeToContents
+        )
+        self.table.horizontalHeader().setSectionResizeMode(
+            2, QHeaderView.ResizeMode.Stretch
+        )
         self.table.horizontalHeader().setSortIndicatorShown(True)
         self.table.itemSelectionChanged.connect(self.show_game_from_selection)
         self.table.horizontalHeader().sectionClicked.connect(self.on_header_clicked)
@@ -350,7 +356,9 @@ class StoreWidget(QWidget):
 
         self.status_label = QLabel("Loading...")
         self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.status_label.setStyleSheet("color: #808080; font-size: 12px; padding: 4px;")
+        self.status_label.setStyleSheet(
+            "color: #808080; font-size: 12px; padding: 4px;"
+        )
         left_panel.addWidget(self.status_label)
         content_layout.addLayout(left_panel, stretch=1)
 
@@ -455,9 +463,10 @@ class StoreWidget(QWidget):
         completer.setFilterMode(Qt.MatchFlag.MatchContains)
         completer.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
         completer.setMaxVisibleItems(12)
-        
+
         popup = completer.popup()
-        popup.setStyleSheet("""
+        popup.setStyleSheet(
+            """
             QListView {
                 background-color: #232338;
                 border: 1px solid #4a9eff;
@@ -477,27 +486,29 @@ class StoreWidget(QWidget):
                 background-color: #4a9eff;
                 color: #ffffff;
             }
-        """)
-        
+        """
+        )
+
         input_widget.setCompleter(completer)
         completer.activated.connect(on_selected)
-        
+
         def on_text_changed(text):
             if not text:
                 completer.setCompletionPrefix("")
             completer.complete()
-        
+
         input_widget.textEdited.connect(on_text_changed)
-        
+
         original_focus_in = input_widget.focusInEvent
+
         def focus_in_handler(event):
             original_focus_in(event)
             completer.setCompletionPrefix(input_widget.text())
             completer.complete()
-        input_widget.focusInEvent = focus_in_handler
-        
-        return completer
 
+        input_widget.focusInEvent = focus_in_handler
+
+        return completer
 
     def _add_chip_button(self, layout, buttons, text):
         for btn in buttons:
@@ -563,7 +574,6 @@ class StoreWidget(QWidget):
             self.genre_search_input,
             self.on_genre_selected,
         )
-
 
     def on_category_selected(self, text):
         if not text:
@@ -678,9 +688,13 @@ class StoreWidget(QWidget):
             q = q.filter(Game.release_date >= release_from)
             q = q.filter(Game.release_date <= release_to)
 
-        selected_categories = [btn.text() for btn in self.category_buttons if btn.isChecked()]
+        selected_categories = [
+            btn.text() for btn in self.category_buttons if btn.isChecked()
+        ]
         if selected_categories:
-            q = q.filter(or_(*[Game.categories.ilike(f"%{c}%") for c in selected_categories]))
+            q = q.filter(
+                or_(*[Game.categories.ilike(f"%{c}%") for c in selected_categories])
+            )
 
         selected_genres = [btn.text() for btn in self.genre_buttons if btn.isChecked()]
         if selected_genres:
@@ -724,7 +738,9 @@ class StoreWidget(QWidget):
         if displayed >= self.total_count:
             self.status_label.setText(f"Showing all {self.total_count} games")
         else:
-            self.status_label.setText(f"Showing {displayed} of {self.total_count} games (scroll for more)")
+            self.status_label.setText(
+                f"Showing {displayed} of {self.total_count} games (scroll for more)"
+            )
 
     def _load_more(self):
         """Load more items when scrolling."""
@@ -732,11 +748,11 @@ class StoreWidget(QWidget):
             return
         self._loading_more = True
         self.status_label.setText("Loading more...")
-        
+
         db = SessionLocal()
         try:
             q = self._build_query(db)
-            
+
             sort_field_map = {
                 "title": Game.title,
                 "price": Game.price_cents,
@@ -773,9 +789,7 @@ class StoreWidget(QWidget):
         self.sort_order = new_order
         sort_column_map = {0: "title", 1: "price", 2: "developer"}
         self.sort_key = sort_column_map.get(column, "title")
-        self.sort_combo.setCurrentIndex(
-            self.sort_combo.findData(self.sort_key)
-        )
+        self.sort_combo.setCurrentIndex(self.sort_combo.findData(self.sort_key))
         self.order_combo.setCurrentIndex(
             0 if self.sort_order == Qt.SortOrder.AscendingOrder else 1
         )
@@ -840,12 +854,16 @@ class StoreWidget(QWidget):
         logger.debug(f"Purchasing game (appid={gid})")
         db = SessionLocal()
         try:
-            stmt = insert(Purchase.__table__).values(user_id=self.user_id, game_id=int(gid))
+            stmt = insert(Purchase.__table__).values(
+                user_id=self.user_id, game_id=int(gid)
+            )
             self.sql_view.setPlainText(sql_for_statement(stmt))
             db.execute(stmt)
             db.commit()
             logger.info(f"Game purchased: appid={gid}, user_id={self.user_id}")
-            QMessageBox.information(self, "Purchased", "Purchase recorded in your library.")
+            QMessageBox.information(
+                self, "Purchased", "Purchase recorded in your library."
+            )
         except Exception as e:
             logger.error(f"Purchase failed: {e}")
             QMessageBox.warning(self, "Error", f"Purchase failed: {e}")
