@@ -51,7 +51,6 @@ class StoreWidget(QWidget):
         self.setup()
 
     def setup(self):
-        # Minimalist store styling with better spacing
         self.setStyleSheet(
             """
             QWidget {
@@ -211,7 +210,6 @@ class StoreWidget(QWidget):
 
         main_layout.addLayout(header)
 
-        # Advanced filters (collapsible)
         filter_header = QHBoxLayout()
         filter_label = QLabel("Filters")
         filter_label.setObjectName("sectionLabel")
@@ -231,7 +229,6 @@ class StoreWidget(QWidget):
         filters_layout.setHorizontalSpacing(12)
         filters_layout.setVerticalSpacing(8)
 
-        # Price range sliders
         self.price_min_slider = QSlider(Qt.Orientation.Horizontal)
         self.price_max_slider = QSlider(Qt.Orientation.Horizontal)
         self.price_min_slider.setMinimum(0)
@@ -250,7 +247,6 @@ class StoreWidget(QWidget):
         price_max_row.addWidget(self.price_max_label)
         price_max_row.addWidget(self.price_max_slider)
 
-        # Release date range
         self.release_filter_enabled = QCheckBox("Filter by release date")
         self.release_from_date = QDateEdit()
         self.release_from_date.setCalendarPopup(True)
@@ -259,7 +255,6 @@ class StoreWidget(QWidget):
         self.release_to_date.setCalendarPopup(True)
         self.release_to_date.setDisplayFormat("yyyy-MM-dd")
 
-        # Categories/Genres chips
         self.category_search_input = QLineEdit()
         self.category_search_input.setPlaceholderText("Search categories...")
         self.genre_search_input = QLineEdit()
@@ -285,7 +280,6 @@ class StoreWidget(QWidget):
         self.genres_chip_widget.setLayout(self.genres_chip_layout)
         self.genres_chip_area.setWidget(self.genres_chip_widget)
 
-        # Recommendations + sort
         self.min_recs_input = QSpinBox()
         self.min_recs_input.setRange(0, 1000000)
         self.min_recs_input.setPrefix("Min recs: ")
@@ -354,7 +348,6 @@ class StoreWidget(QWidget):
         self.table.verticalScrollBar().valueChanged.connect(self._on_scroll)
         left_panel.addWidget(self.table, stretch=1)
 
-        # Status label for infinite scroll
         self.status_label = QLabel("Loading...")
         self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.status_label.setStyleSheet("color: #808080; font-size: 12px; padding: 4px;")
@@ -463,7 +456,6 @@ class StoreWidget(QWidget):
         completer.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
         completer.setMaxVisibleItems(12)
         
-        # Style the popup explicitly
         popup = completer.popup()
         popup.setStyleSheet("""
             QListView {
@@ -490,7 +482,6 @@ class StoreWidget(QWidget):
         input_widget.setCompleter(completer)
         completer.activated.connect(on_selected)
         
-        # Show all items when empty, filter when typing
         def on_text_changed(text):
             if not text:
                 completer.setCompletionPrefix("")
@@ -498,7 +489,6 @@ class StoreWidget(QWidget):
         
         input_widget.textEdited.connect(on_text_changed)
         
-        # Show dropdown when input gets focus
         original_focus_in = input_widget.focusInEvent
         def focus_in_handler(event):
             original_focus_in(event)
@@ -545,7 +535,6 @@ class StoreWidget(QWidget):
         buttons.clear()
 
     def _load_filter_chips(self, db):
-        # Populate category and genre chips once
         if hasattr(self, "category_buttons") and hasattr(self, "genre_buttons"):
             return
 
@@ -601,11 +590,10 @@ class StoreWidget(QWidget):
         self.refresh()
 
     def _on_scroll(self, value):
-        """Handle scroll events for infinite loading."""
+        """Load more items when near bottom of scroll area."""
         if self._loading_more:
             return
         scrollbar = self.table.verticalScrollBar()
-        # Load more when scrolled past 80% of content
         if scrollbar.maximum() > 0:
             scroll_ratio = value / scrollbar.maximum()
             if scroll_ratio > 0.8 and self.current_offset < self.total_count:

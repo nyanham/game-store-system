@@ -29,14 +29,13 @@ KAGGLE_DATASET = "jypenpen54534/steam-games-dataset-2021-2025-65k"
 
 
 def parse_price(price_val: Optional[object]) -> int:
-    """Parse a numeric price (string or float) and return cents as int."""
+    """Parse price value (string or float) and return cents as int."""
     if price_val is None or (isinstance(price_val, float) and pd.isna(price_val)):
         return 0
     try:
         s = str(price_val).strip()
         if s == "":
             return 0
-        # Remove $
         if s.startswith("$"):
             s = s[1:]
         f = float(s)
@@ -49,7 +48,6 @@ def load_csv(path: str):
     if not os.path.exists(path):
         raise FileNotFoundError(f"CSV not found: {path}")
     df = pd.read_csv(path)
-    # normalize expected column names
     col_map = {"name": "title", "price": "price", "appid": "appid"}
     df.rename(columns={k: v for k, v in col_map.items() if k in df.columns}, inplace=True)
 
@@ -68,16 +66,13 @@ def load_csv(path: str):
             publisher = str(row.get("publisher") or "").strip()
             recommendations = int(row.get("recommendations") if ("recommendations" in row and not pd.isna(row.get("recommendations"))) else 0)
 
-            # If appid provided, try update by appid, otherwise skip duplicates by title
             existing = None
             if appid:
                 existing = db.query(Game).filter(Game.appid == appid).first()
             if not existing:
-                # try by title
                 existing = db.query(Game).filter(Game.title == title).first()
 
             if existing:
-                # update fields
                 existing.appid = appid or existing.appid
                 existing.description = existing.description or ""
                 existing.release_date = release_date or existing.release_date
@@ -117,11 +112,9 @@ def download_dataset() -> str:
     print(f"Downloading dataset {KAGGLE_DATASET} via kagglehub...")
     dataset_path = kagglehub.dataset_download(KAGGLE_DATASET)
     print(f"Dataset downloaded to: {dataset_path}")
-    # Find the CSV file(s) in the downloaded folder
     csv_files = glob.glob(os.path.join(dataset_path, "*.csv"))
     if not csv_files:
         raise FileNotFoundError(f"No CSV files found in {dataset_path}")
-    # Use the first CSV found (or the largest one if multiple)
     csv_files.sort(key=lambda f: os.path.getsize(f), reverse=True)
     return csv_files[0]
 

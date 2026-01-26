@@ -1,6 +1,5 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QStackedWidget, QHBoxLayout, QPushButton
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QFont
 
 from .login import LoginWidget
 from .store import StoreWidget
@@ -20,7 +19,6 @@ class AppMain(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         
-        # Modern navigation bar styling
         self.setStyleSheet("""
             QWidget {
                 background-color: #1a1a2e;
@@ -52,7 +50,6 @@ class AppMain(QWidget):
             }
         """)
 
-        # top navigation bar
         nav_container = QWidget()
         nav_container.setStyleSheet("background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1a1a2e, stop:1 #16213e); border-bottom: 1px solid #2a2a3e;")
         self.nav_bar = QHBoxLayout()
@@ -92,12 +89,11 @@ class AppMain(QWidget):
     def on_logged_in(self, user_id):
         logger.info(f"User logged in (id={user_id})")
         self.user_id = user_id
-        # enable nav
+        
         self.store_btn.setEnabled(True)
         self.library_btn.setEnabled(True)
         self.creator_btn.setEnabled(True)
 
-        # create pages once and reuse
         if not self.store:
             logger.debug("Creating Store page")
             self.store = StoreWidget(user_id)
@@ -129,10 +125,9 @@ class AppMain(QWidget):
     def show_library(self):
         logger.debug("Navigating to Library page")
         if self.library:
-            # refresh library for latest purchases
             try:
                 self.library.user_id = self.user_id
-                self.library.refresh()
+                self.library.refresh()  # Ensure latest purchases are shown
             except Exception as e:
                 logger.error(f"Error refreshing library: {e}")
             self.stack.setCurrentWidget(self.library)

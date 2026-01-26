@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import QWidget, QLabel, QLineEdit, QPushButton, QVBoxLayout, QHBoxLayout, QMessageBox
-from PySide6.QtCore import Slot, Qt
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from ..auth.core import authenticate, create_user
 
@@ -11,7 +11,6 @@ class LoginWidget(QWidget):
         self.setup()
 
     def setup(self):
-        # Modern styling with better colors and spacing
         self.setStyleSheet("""
             QWidget {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
@@ -73,7 +72,6 @@ class LoginWidget(QWidget):
         layout.setContentsMargins(60, 80, 60, 80)
         layout.setSpacing(16)
         
-        # Title
         title = QLabel("Game Store")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         title_font = QFont()
@@ -90,7 +88,6 @@ class LoginWidget(QWidget):
         
         layout.addSpacing(20)
         
-        # Identifier field
         id_label = QLabel("Username / Email / Phone")
         layout.addWidget(id_label)
         self.identifier = QLineEdit()
@@ -99,7 +96,6 @@ class LoginWidget(QWidget):
         
         layout.addSpacing(10)
         
-        # Password field
         pw_label = QLabel("Password")
         layout.addWidget(pw_label)
         self.password = QLineEdit()
@@ -110,7 +106,6 @@ class LoginWidget(QWidget):
         
         layout.addSpacing(20)
 
-        # Buttons
         btns = QHBoxLayout()
         btns.setSpacing(12)
         login_btn = QPushButton("Login")
@@ -125,7 +120,6 @@ class LoginWidget(QWidget):
         layout.addStretch()
         self.setLayout(layout)
 
-    @Slot()
     def on_login(self):
         ident = self.identifier.text().strip()
         pw = self.password.text()
@@ -135,7 +129,6 @@ class LoginWidget(QWidget):
             return
         self.switch_to_store(user.id)
 
-    @Slot()
     def on_create(self):
         ident = self.identifier.text().strip()
         pw = self.password.text()

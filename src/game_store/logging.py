@@ -13,7 +13,6 @@ Usage:
 """
 
 import logging
-import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -79,23 +78,18 @@ class ColoredFormatter(logging.Formatter):
         self.use_colors = use_colors
     
     def format(self, record: logging.LogRecord) -> str:
-        # Get timestamp
         timestamp = self.formatTime(record, "%Y-%m-%d %H:%M:%S")
-        
-        # Get level info
         level_color = LEVEL_COLORS.get(record.levelno, "")
         level_label = LEVEL_LABELS.get(record.levelno, record.levelname[:5])
         
-        # Get module name (truncate if too long)
+        # Truncate long module names to keep log lines aligned
         module = record.name
         if len(module) > 20:
             module = "..." + module[-17:]
         module = module.ljust(20)
         
-        # Format message
         message = record.getMessage()
         
-        # Add exception info if present
         if record.exc_info:
             if not record.exc_text:
                 record.exc_text = self.formatException(record.exc_info)
@@ -114,14 +108,7 @@ class ColoredFormatter(logging.Formatter):
             return f"[{timestamp}] {level_label} | {module} | {message}"
 
 
-class ColoredLogger(logging.Logger):
-    """Custom logger class with colored output support."""
-    
-    def __init__(self, name: str, level: int = logging.NOTSET):
-        super().__init__(name, level)
-
-
-# Module-level configuration
+# Module-level state
 _initialized = False
 _root_logger: Optional[logging.Logger] = None
 
@@ -146,36 +133,24 @@ def setup_logging(
     if _initialized:
         return
     
-    # Set custom logger class
-    logging.setLoggerClass(ColoredLogger)
-    
-    # Get root logger for our package
     _root_logger = logging.getLogger("game_store")
     _root_logger.setLevel(level)
-    
-    # Auto-create log file if enabled and no specific file provided
-    if enable_file_logging and log_file is None:
-        # Create logs directory in the project root
-        logs_dir = Path(__file__).parent.parent.parent / "logs"
-        logs_dir.mkdir(exist_ok=True)
-        
-        # Create timestamped log file
-        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        log_file = str(logs_dir / f"game_store_{timestamp}.log")
-    
-    # Prevent propagation to root logger
-    _root_logger.propagate = False
-    
-    # Clear existing handlers
+    _root_logger.propagate = False  # Avoid duplicate logs from root logger
     _root_logger.handlers.clear()
     
-    # Console handler with colors
+    # Console output
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(level)
     console_handler.setFormatter(ColoredFormatter(use_colors=use_colors))
     _root_logger.addHandler(console_handler)
     
-    # File handler (optional, no colors)
+    # File output (auto-create timestamped file if enabled)
+    if enable_file_logging and log_file is None:
+        logs_dir = Path(__file__).parent.parent.parent / "logs"
+        logs_dir.mkdir(exist_ok=True)
+        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        log_file = str(logs_dir / f"game_store_{timestamp}.log")
+    
     if log_file:
         file_handler = logging.FileHandler(log_file, encoding="utf-8")
         file_handler.setLevel(level)
@@ -200,32 +175,12 @@ def get_logger(name: str) -> logging.Logger:
         logger = get_logger(__name__)
         logger.info("Application started")
     """
-    # Auto-initialize with defaults if not done
     if not _initialized:
         setup_logging()
     
-    # Return child logger under our namespace
+    # Ensure all loggers are under the game_store namespace
     if name.startswith("game_store"):
         return logging.getLogger(name)
     return logging.getLogger(f"game_store.{name}")
 
 
-# Convenience function for quick debug logging
-def log_debug(message: str) -> None:
-    """Quick debug log without getting a logger instance."""
-    get_logger("debug").debug(message)
-
-
-def log_info(message: str) -> None:
-    """Quick info log without getting a logger instance."""
-    get_logger("info").info(message)
-
-
-def log_warning(message: str) -> None:
-    """Quick warning log without getting a logger instance."""
-    get_logger("warning").warning(message)
-
-
-def log_error(message: str) -> None:
-    """Quick error log without getting a logger instance."""
-    get_logger("error").error(message)

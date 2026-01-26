@@ -15,7 +15,6 @@ class LibraryWidget(QWidget):
         self.setup()
 
     def setup(self):
-        # Minimalist library styling with better spacing
         self.setStyleSheet("""
             QWidget {
                 background-color: #1a1a2e;
@@ -92,16 +91,13 @@ class LibraryWidget(QWidget):
         main_layout.setContentsMargins(25, 20, 25, 20)
         main_layout.setSpacing(12)
         
-        # Title
         title = QLabel("Library")
         title.setObjectName("pageTitle")
         main_layout.addWidget(title)
         
-        # Main content area (side by side)
         content_layout = QHBoxLayout()
         content_layout.setSpacing(20)
         
-        # Left panel - Games list
         left_panel = QVBoxLayout()
         left_panel.setSpacing(8)
         
@@ -124,20 +120,17 @@ class LibraryWidget(QWidget):
         self.table.itemSelectionChanged.connect(self.show_game_from_selection)
         left_panel.addWidget(self.table, stretch=1)
         
-        # Games count label
         self.count_label = QLabel("0 games in library")
         self.count_label.setStyleSheet("color: #808080; font-size: 12px; padding: 8px 0;")
         left_panel.addWidget(self.count_label)
         
         content_layout.addLayout(left_panel, stretch=1)
         
-        # Separator
         separator = QFrame()
         separator.setObjectName("separator")
         separator.setFixedWidth(1)
         content_layout.addWidget(separator)
         
-        # Right panel - Game details
         right_panel = QVBoxLayout()
         right_panel.setSpacing(8)
         
@@ -154,7 +147,6 @@ class LibraryWidget(QWidget):
         
         main_layout.addLayout(content_layout, stretch=1)
         
-        # SQL viewer at bottom
         sql_label = QLabel("SQL Query")
         sql_label.setStyleSheet("font-weight: 400; font-size: 11px; margin-top: 8px; color: #606060;")
         main_layout.addWidget(sql_label)
@@ -221,7 +213,6 @@ class LibraryWidget(QWidget):
             self.sql_view.setPlainText(sql_for_statement(q))
             g = q.first()
             if g:
-                # Format details with better organization
                 details_html = f"""
                 <div style='line-height: 1.9;'>
                     <h2 style='margin: 0 0 20px 0; color: #ffffff; font-size: 18px; font-weight: 500;'>{g.title}</h2>

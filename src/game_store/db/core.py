@@ -19,13 +19,12 @@ Base = declarative_base()
 
 
 def sql_for_statement(stmt: Any) -> str:
-    """Return a readable SQL string for a SQLAlchemy query or statement.
-
-    Attempts to compile with literal binds to inline parameters for readability.
+    """Return a readable SQL string for debugging.
+    
+    Compiles with literal binds to inline parameters for readability.
     Falls back to str(stmt) if compilation fails.
     """
     try:
-        # If it's a Query with a .statement attribute (ORM Query), get the statement
         stmt_obj = getattr(stmt, "statement", stmt)
         return str(stmt_obj.compile(compile_kwargs={"literal_binds": True}, dialect=engine.dialect))
     except Exception:
@@ -48,7 +47,6 @@ class User(Base):
 
 class Game(Base):
     __tablename__ = "games"
-    # Use Steam `appid` as the primary key for games
     appid = Column(Integer, primary_key=True, index=True, nullable=False)
     title = Column(String, nullable=False)
     description = Column(Text, nullable=True)
@@ -67,7 +65,6 @@ class Purchase(Base):
     __tablename__ = "purchases"
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    # References games.appid now that appid is the game's PK
     game_id = Column(Integer, ForeignKey("games.appid"), nullable=False)
 
 
